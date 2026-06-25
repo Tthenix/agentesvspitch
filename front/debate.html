@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Abogado del Diablo — Hermes Agents</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1c1c27;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.15);
+  --text: #f0f0f5;
+  --muted: #6b6b80;
+  --blue: #3b82f6;
+  --blue-bg: rgba(59,130,246,0.1);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.1);
+  --purple: #a78bfa;
+  --purple-bg: rgba(167,139,250,0.1);
+  --radius: 12px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+header { text-align: center; margin-bottom: 2.5rem; }
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+h1 span.blue { color: var(--blue); }
+h1 span.red { color: var(--red); }
+
+.subtitle { font-size: 1rem; color: var(--muted); max-width: 480px; margin: 0 auto; }
+
+.input-area { width: 100%; max-width: 620px; margin-bottom: 2rem; }
+
+input[type="password"], textarea {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.95rem;
+  padding: 12px 16px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+input[type="password"]:focus, textarea:focus { border-color: var(--blue); }
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.5;
+}
+
+.fight-btn {
+  width: 100%;
+  background: linear-gradient(135deg, var(--blue) 0%, #6366f1 50%, var(--red) 100%);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 14px 24px;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: opacity 0.2s, transform 0.1s;
+  margin-top: 4px;
+}
+
+.fight-btn:hover { opacity: 0.9; }
+.fight-btn:active { transform: scale(0.98); }
+.fight-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.rounds-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.rounds-label { font-size: 0.85rem; color: var(--muted); }
+.rounds-opts { display: flex; gap: 6px; }
+.round-opt {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  width: 38px;
+  height: 34px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.round-opt:hover { border-color: var(--blue); color: var(--text); }
+.round-opt.active {
+  background: var(--blue-bg);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.examples { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+.examples span { cursor: pointer; color: #5b6b8a; text-decoration: underline; text-underline-offset: 3px; }
+.examples span:hover { color: var(--blue); }
+
+.error-box {
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  color: #fca5a5;
+  margin-top: 10px;
+  display: none;
+}
+.error-box.show { display: block; }
+
+/* ── HISTORIAL ── */
+.history-area { width: 100%; max-width: 620px; margin-bottom: 2rem; }
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.history-title { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+.clear-all-btn {
+  background: none;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.clear-all-btn:hover { color: var(--red); border-color: var(--red); }
+.history-search {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  outline: none;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.history-search:focus { border-color: var(--blue); }
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.history-item:hover { border-color: var(--blue); background: var(--surface2); }
+.hi-score {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  border: 2px solid;
+}
+.hi-score.high { border-color: var(--blue); color: var(--blue); background: rgba(59,130,246,0.1); }
+.hi-score.mid  { border-color: #f59e0b; color: #f59e0b; background: rgba(245,158,11,0.1); }
+.hi-score.low  { border-color: var(--red); color: var(--red); background: rgba(239,68,68,0.1); }
+.hi-main { flex: 1; min-width: 0; }
+.hi-idea {
+  font-size: 0.88rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hi-meta { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+.hi-del {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+.hi-del:hover { color: var(--red); }
+.history-empty {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 1.25rem;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  overflow-y: auto;
+  padding: 2rem 1rem;
+}
+.modal-overlay.show { display: flex; flex-direction: column; align-items: center; }
+
+.modal {
+  width: 100%;
+  max-width: 680px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  max-height: calc(100vh - 4rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-title { font-size: 0.85rem; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+.modal-close:hover { color: var(--text); }
+
+.debate-feed {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.round-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.round-divider::before, .round-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.msg {
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.msg.def {
+  background: var(--blue-bg);
+  border: 1px solid rgba(59,130,246,0.2);
+  border-left: 3px solid var(--blue);
+}
+
+.msg.att {
+  background: var(--red-bg);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-left: 3px solid var(--red);
+}
+
+.msg-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.msg.def .msg-label { color: var(--blue); }
+.msg.att .msg-label { color: var(--red); }
+
+.msg-content { color: var(--text); }
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--muted);
+  vertical-align: text-bottom;
+  animation: blink 0.8s step-end infinite;
+  margin-left: 2px;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.status-row {
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: pulse 1.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.dot.red { background: var(--red); }
+.dot.purple { background: var(--purple); }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+/* ── VERDICT CARD ── */
+.verdict-card {
+  margin: 1.5rem;
+  margin-top: 0.5rem;
+  background: #0f0f1a;
+  border: 1px solid rgba(167,139,250,0.3);
+  border-radius: 14px;
+  overflow: hidden;
+  display: none;
+}
+.verdict-card.show { display: block; }
+
+.verdict-top {
+  background: linear-gradient(135deg, rgba(59,130,246,0.15) 0%, rgba(99,102,241,0.15) 50%, rgba(239,68,68,0.15) 100%);
+  padding: 1.25rem 1.5rem 1rem;
+  border-bottom: 1px solid rgba(167,139,250,0.15);
+}
+
+.verdict-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--purple);
+  margin-bottom: 8px;
+}
+
+.verdict-idea-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.score-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 2px solid;
+}
+
+.score-circle.high { border-color: var(--blue); background: rgba(59,130,246,0.12); }
+.score-circle.mid  { border-color: #f59e0b; background: rgba(245,158,11,0.12); }
+.score-circle.low  { border-color: var(--red); background: rgba(239,68,68,0.12); }
+
+.score-num {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+.score-circle.high .score-num { color: var(--blue); }
+.score-circle.mid  .score-num { color: #f59e0b; }
+.score-circle.low  .score-num { color: var(--red); }
+
+.score-label { font-size: 0.55rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+.winner-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 4px;
+}
+.winner-tag.def { background: var(--blue-bg); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+.winner-tag.att { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.winner-tag.tie { background: var(--purple-bg); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+
+.verdict-line {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.verdict-body {
+  padding: 1rem 1.5rem;
+}
+
+.proscons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 1.1rem;
+}
+.pc-col {
+  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px solid;
+}
+.pc-pros { background: var(--blue-bg); border-color: rgba(59,130,246,0.25); }
+.pc-cons { background: var(--red-bg); border-color: rgba(239,68,68,0.25); }
+.pc-head {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.pc-pros .pc-head { color: var(--blue); }
+.pc-cons .pc-head { color: var(--red); }
+.pc-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.pc-list li {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: #d0d0dd;
+  padding-left: 14px;
+  position: relative;
+}
+.pc-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.pc-pros .pc-list li::before { background: var(--blue); }
+.pc-cons .pc-list li::before { background: var(--red); }
+
+@media (max-width: 480px) {
+  .proscons { grid-template-columns: 1fr; }
+}
+
+.verdict-full {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #c0c0d0;
+}
+
+.verdict-footer {
+  padding: 0.75rem 1.5rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.verdict-stamp {
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.copy-btn {
+  background: var(--purple-bg);
+  border: 1px solid rgba(167,139,250,0.3);
+  border-radius: 8px;
+  color: var(--purple);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
+}
+.copy-btn:hover { opacity: 0.8; }
+
+footer { margin-top: 3rem; font-size: 0.75rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Hermes Agents Hackathon</div>
+  <h1>El <span class="blue">Defensor</span> vs<br>El <span class="red">Destructor</span></h1>
+  <p class="subtitle">Ingresá tu idea. Dos agentes la debaten. El juez decide el destino.</p>
+</header>
+
+<div class="input-area">
+  <input type="password" id="apiKey" placeholder="API Key de Nous/Hermes" />
+
+  <textarea id="idea" placeholder="Describí tu idea, startup, proyecto o decisión...
+
+Ej: Una app que conecta personas con miedo a volar para viajar juntas en tren."></textarea>
+
+  <div class="examples">
+    Probá con:
+    <span onclick="setEx(0)">App de meditación para gamers</span> ·
+    <span onclick="setEx(1)">Delivery gourmet para mascotas</span> ·
+    <span onclick="setEx(2)">Red social para introverts</span>
+  </div>
+
+  <div class="rounds-row">
+    <span class="rounds-label">Rondas de debate:</span>
+    <div class="rounds-opts" id="roundsOpts">
+      <button type="button" class="round-opt active" data-rounds="1" onclick="setRounds(1)">1</button>
+      <button type="button" class="round-opt" data-rounds="2" onclick="setRounds(2)">2</button>
+      <button type="button" class="round-opt" data-rounds="3" onclick="setRounds(3)">3</button>
+    </div>
+  </div>
+
+  <button class="fight-btn" id="fightBtn" onclick="startDebate()">⚔️ Empezar el debate</button>
+  <div class="error-box" id="errorBox"></div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="history-area" id="historyArea" style="display:none;">
+  <div class="history-head">
+    <span class="history-title">📚 Historial de debates</span>
+    <button class="clear-all-btn" onclick="clearAllDebates()">Borrar todo</button>
+  </div>
+  <input type="text" id="historySearch" class="history-search" placeholder="Buscar por idea o veredicto..." oninput="renderHistoryList()" />
+  <div class="history-list" id="historyList"></div>
+  <div class="history-empty" id="historyEmpty">Todavía no hay debates guardados.</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🔵 Defensor vs 🔴 Destructor</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-scroll" id="modalScroll">
+    <div class="debate-feed" id="debateFeed"></div>
+
+    <div class="status-row" id="statusRow" style="display:none;">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText"></span>
+    </div>
+
+    <!-- VERDICT CARD -->
+    <div class="verdict-card" id="verdictCard">
+      <div class="verdict-top">
+        <div class="verdict-eyebrow">⚖️ Veredicto Final</div>
+        <div class="verdict-idea-name" id="vcIdeaName"></div>
+        <div class="score-row">
+          <div class="score-circle" id="vcCircle">
+            <span class="score-num" id="vcScore">–</span>
+            <span class="score-label">/ 100</span>
+          </div>
+          <div>
+            <div class="winner-tag" id="vcWinner"></div>
+            <div class="verdict-line" id="vcLine"></div>
+          </div>
+        </div>
+      </div>
+      <div class="verdict-body">
+        <div class="proscons" id="vcProsCons">
+          <div class="pc-col pc-pros">
+            <div class="pc-head">✅ A favor</div>
+            <ul class="pc-list" id="vcPros"></ul>
+          </div>
+          <div class="pc-col pc-cons">
+            <div class="pc-head">⚠️ En contra</div>
+            <ul class="pc-list" id="vcCons"></ul>
+          </div>
+        </div>
+        <div class="verdict-full" id="vcFull"></div>
+      </div>
+      <div class="verdict-footer">
+        <span class="verdict-stamp">Hermes Agents · Nous Research · 2026</span>
+        <button class="copy-btn" onclick="copyVerdict()">📋 Copiar veredicto</button>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<footer>Construido en el Hermes Agents Hackathon · Nous Research · 2026</footer>
+
+<script>
+const EXAMPLES = [
+  "App de meditación guiada para gamers usando sonidos de videojuegos y sistema de niveles RPG para el bienestar mental.",
+  "Startup de delivery de comida gourmet formulada específicamente para mascotas, con plan de suscripción mensual y consulta veterinaria incluida.",
+  "Red social exclusivamente para personas introvertidas: sin likes públicos, sin contadores de seguidores, posts que desaparecen en 48h."
+];
+
+function setEx(i) { document.getElementById('idea').value = EXAMPLES[i]; }
+
+let NUM_ROUNDS = 1;
+function setRounds(n) {
+  NUM_ROUNDS = n;
+  document.querySelectorAll('.round-opt').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.rounds) === n);
+  });
+}
+
+/* ── PERSISTENCIA (localStorage) ── */
+const STORAGE_KEY = 'abogado_debates_v1';
+
+function loadDebates() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+function saveDebates(list) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+function addDebate(record) {
+  const list = loadDebates();
+  list.unshift(record);
+  saveDebates(list);
+  renderHistoryList();
+}
+function deleteDebate(id, ev) {
+  if (ev) ev.stopPropagation();
+  saveDebates(loadDebates().filter(d => d.id !== id));
+  renderHistoryList();
+}
+function clearAllDebates() {
+  if (!loadDebates().length) return;
+  if (!confirm('¿Borrar todo el historial de debates?')) return;
+  saveDebates([]);
+  renderHistoryList();
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+function formatDate(iso) {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' }) +
+      ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+  } catch { return ''; }
+}
+function winnerShort(w) {
+  const x = (w || '').toLowerCase();
+  if (x.includes('defens')) return '🔵 Defensor';
+  if (x.includes('destruc') || x.includes('atac')) return '🔴 Destructor';
+  return '⚖️ Empate';
+}
+
+function renderHistoryList() {
+  const list = loadDebates();
+  const area = document.getElementById('historyArea');
+  area.style.display = list.length ? 'block' : 'none';
+
+  const q = (document.getElementById('historySearch').value || '').toLowerCase().trim();
+  const filtered = q
+    ? list.filter(d => (d.idea + ' ' + (d.verdict?.oneliner || '')).toLowerCase().includes(q))
+    : list;
+
+  const container = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  container.innerHTML = '';
+
+  if (!filtered.length) {
+    empty.style.display = 'block';
+    empty.textContent = list.length ? 'Sin resultados para tu búsqueda.' : 'Todavía no hay debates guardados.';
+    return;
+  }
+  empty.style.display = 'none';
+
+  for (const d of filtered) {
+    const score = Math.max(0, Math.min(100, parseInt(d.verdict?.score) || 50));
+    const cls = score >= 65 ? 'high' : score >= 40 ? 'mid' : 'low';
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.onclick = () => openSavedDebate(d.id);
+    item.innerHTML =
+      `<div class="hi-score ${cls}">${score}</div>` +
+      `<div class="hi-main">` +
+        `<div class="hi-idea">${escapeHtml(d.idea)}</div>` +
+        `<div class="hi-meta">${formatDate(d.createdAt)} · ${d.numRounds} ronda${d.numRounds > 1 ? 's' : ''} · ${winnerShort(d.verdict?.winner)}</div>` +
+      `</div>` +
+      `<button class="hi-del" title="Eliminar" onclick="deleteDebate('${d.id}', event)">🗑</button>`;
+    container.appendChild(item);
+  }
+}
+
+function openSavedDebate(id) {
+  const rec = loadDebates().find(d => d.id === id);
+  if (rec) renderDebate(rec);
+}
+
+// Renderiza un debate (nuevo o del historial) en el modal compartido
+function renderDebate(rec) {
+  document.getElementById('debateFeed').innerHTML = '';
+  document.getElementById('verdictCard').classList.remove('show');
+  setStatus(null);
+  document.getElementById('modalOverlay').classList.add('show');
+
+  rec.exchanges.forEach((ex, i) => {
+    if (rec.numRounds > 1) addRoundDivider(i + 1, rec.numRounds);
+    const defEl = addMsg('def', '🔵 Defensor');
+    defEl.innerHTML = escapeHtml(ex.def).replace(/\n/g, '<br>');
+    const attEl = addMsg('att', '🔴 Destructor');
+    attEl.innerHTML = escapeHtml(ex.att).replace(/\n/g, '<br>');
+  });
+
+  renderVerdictCard(rec.idea, rec.verdict);
+}
+
+function showError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = msg; b.classList.add('show');
+}
+function hideError() { document.getElementById('errorBox').classList.remove('show'); }
+
+function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+function setStatus(msg, color) {
+  const row = document.getElementById('statusRow');
+  if (!msg) { row.style.display = 'none'; return; }
+  row.style.display = 'flex';
+  document.getElementById('statusText').textContent = msg;
+  const dot = document.getElementById('statusDot');
+  dot.className = 'dot' + (color === 'red' ? ' red' : color === 'purple' ? ' purple' : '');
+}
+
+function addMsg(type, label) {
+  const feed = document.getElementById('debateFeed');
+  const div = document.createElement('div');
+  div.className = `msg ${type}`;
+  div.innerHTML = `<div class="msg-label">${label}</div><div class="msg-content"><span class="cursor"></span></div>`;
+  feed.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return div.querySelector('.msg-content');
+}
+
+function addRoundDivider(n, total) {
+  const feed = document.getElementById('debateFeed');
+  const div = document.createElement('div');
+  div.className = 'round-divider';
+  div.textContent = `Ronda ${n} de ${total}`;
+  feed.appendChild(div);
+}
+
+const GEMINI_MODEL = 'gemini-2.5-flash';
+
+function toGeminiContents(messages) {
+  return messages.map(m => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: m.content }]
+  }));
+}
+
+async function streamToEl(el, apiKey, messages, system) {
+  el.innerHTML = '<span class="cursor"></span>';
+  let text = '';
+
+  const h = new Headers();
+  h.append('Content-Type', 'application/json');
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: system }] },
+      contents: toGeminiContents(messages),
+      generationConfig: { maxOutputTokens: 800, temperature: 0.9, thinkingConfig: { thinkingBudget: 0 } }
+    })
+  });
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error?.message || `HTTP ${res.status}`);
+  }
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    for (const line of dec.decode(value).split('\n')) {
+      if (!line.startsWith('data: ')) continue;
+      const d = line.slice(6).trim();
+      if (!d) continue;
+      try {
+        const delta = JSON.parse(d).candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (delta) {
+          text += delta;
+          el.innerHTML = text.replace(/\n/g, '<br>') + '<span class="cursor"></span>';
+          const sc = document.getElementById('modalScroll');
+          if (sc) sc.scrollTop = sc.scrollHeight;
+        }
+      } catch {}
+    }
+  }
+
+  el.innerHTML = text.replace(/\n/g, '<br>');
+  return text;
+}
+
+const VERDICT_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    score: { type: 'INTEGER' },
+    winner: { type: 'STRING', enum: ['Defensor', 'Destructor', 'Empate'] },
+    oneliner: { type: 'STRING' },
+    verdict: { type: 'STRING' },
+    pros: { type: 'ARRAY', items: { type: 'STRING' } },
+    cons: { type: 'ARRAY', items: { type: 'STRING' } }
+  },
+  required: ['score', 'winner', 'oneliner', 'verdict', 'pros', 'cons']
+};
+
+async function callJSON(apiKey, prompt, system) {
+  const h = new Headers();
+  h.append('Content-Type', 'application/json');
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: h,
+    body: JSON.stringify({
+      system_instruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        maxOutputTokens: 2048,
+        temperature: 0.7,
+        responseMimeType: 'application/json',
+        responseSchema: VERDICT_SCHEMA,
+        thinkingConfig: { thinkingBudget: 0 }
+      }
+    })
+  });
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error?.message || `HTTP ${res.status} al pedir el veredicto`);
+  }
+
+  const data = await res.json();
+  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+  // Parseo robusto: directo, sin fences, o extrayendo el primer objeto {...}
+  const tryParse = (s) => { try { return JSON.parse(s); } catch { return null; } };
+  let parsed = tryParse(raw) || tryParse(raw.replace(/```json|```/g, '').trim());
+  if (!parsed) {
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (m) parsed = tryParse(m[0]);
+  }
+  if (!parsed) throw new Error('El juez no devolvió un veredicto válido. Probá de nuevo.');
+  return parsed;
+}
+
+function renderVerdictCard(idea, judgment) {
+  const score = Math.max(0, Math.min(100, parseInt(judgment.score) || 50));
+  const card = document.getElementById('verdictCard');
+
+  document.getElementById('vcIdeaName').textContent = `"${idea.length > 80 ? idea.slice(0,80)+'…' : idea}"`;
+
+  const circle = document.getElementById('vcCircle');
+  const scoreEl = document.getElementById('vcScore');
+  scoreEl.textContent = score;
+  circle.className = 'score-circle ' + (score >= 65 ? 'high' : score >= 40 ? 'mid' : 'low');
+
+  const winnerEl = document.getElementById('vcWinner');
+  const w = (judgment.winner || '').toLowerCase();
+  if (w.includes('defens')) {
+    winnerEl.className = 'winner-tag def'; winnerEl.textContent = '🔵 Gana el Defensor';
+  } else if (w.includes('destruc') || w.includes('atac')) {
+    winnerEl.className = 'winner-tag att'; winnerEl.textContent = '🔴 Gana el Destructor';
+  } else {
+    winnerEl.className = 'winner-tag tie'; winnerEl.textContent = '⚖️ Empate técnico';
+  }
+
+  document.getElementById('vcLine').textContent = judgment.oneliner || '';
+  document.getElementById('vcFull').innerHTML = (judgment.verdict || '').replace(/\n/g, '<br>');
+
+  // Pros y contras (con fallback para debates viejos del historial)
+  const pros = Array.isArray(judgment.pros) ? judgment.pros : [];
+  const cons = Array.isArray(judgment.cons) ? judgment.cons : [];
+  const fillList = (el, items) => {
+    el.innerHTML = items.length
+      ? items.map(t => `<li>${escapeHtml(t)}</li>`).join('')
+      : '<li style="color:var(--muted)">—</li>';
+  };
+  fillList(document.getElementById('vcPros'), pros);
+  fillList(document.getElementById('vcCons'), cons);
+  document.getElementById('vcProsCons').style.display =
+    (pros.length || cons.length) ? 'grid' : 'none';
+
+  card.classList.add('show');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyVerdict() {
+  const score = document.getElementById('vcScore').textContent;
+  const idea = document.getElementById('vcIdeaName').textContent;
+  const winner = document.getElementById('vcWinner').textContent;
+  const line = document.getElementById('vcLine').textContent;
+  const full = document.getElementById('vcFull').innerText;
+  const pros = [...document.querySelectorAll('#vcPros li')].map(li => '  • ' + li.textContent).join('\n');
+  const cons = [...document.querySelectorAll('#vcCons li')].map(li => '  • ' + li.textContent).join('\n');
+
+  const text = `⚔️ EL ABOGADO DEL DIABLO\n\nIdea: ${idea}\nPuntaje: ${score}/100\n${winner}\n\n"${line}"\n\n✅ A favor:\n${pros}\n\n⚠️ En contra:\n${cons}\n\n${full}\n\n— Hermes Agents Hackathon · Nous Research · 2026`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✓ Copiado!';
+    setTimeout(() => btn.textContent = '📋 Copiar veredicto', 2000);
+  });
+}
+
+async function startDebate() {
+  hideError();
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const idea = document.getElementById('idea').value.trim();
+
+  if (!apiKey) { showError('Ingresá tu API Key de Nous/Hermes.'); return; }
+  if (!idea) { showError('Describí tu idea primero.'); return; }
+
+  const btn = document.getElementById('fightBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Debatiendo...';
+
+  // Abrir modal limpio
+  document.getElementById('debateFeed').innerHTML = '';
+  document.getElementById('verdictCard').classList.remove('show');
+  document.getElementById('modalOverlay').classList.add('show');
+
+  const SYS_DEF = `Sos un asesor de startups brillante y apasionado. DEFENDÉ esta idea con todo: oportunidad de mercado, timing, ventajas competitivas, potencial. Sé específico y convincente. Español rioplatense informal. Máximo 3 párrafos cortos, sin bullets.`;
+
+  const SYS_ATT = `Sos un VC brutal y escéptico. DESTRUÍ esta idea: mercado imposible, competencia, problemas de ejecución, por qué va a fracasar. Despiadado pero inteligente. Español rioplatense informal. Máximo 3 párrafos cortos, sin bullets.`;
+
+  const SYS_JUDGE = `Sos un juez imparcial. Analizaste el debate. Respondé SOLO con JSON válido, sin texto extra, sin markdown, sin backticks. Formato exacto:
+{"score": <número 0-100 que refleja el potencial real de la idea>, "winner": "<'Defensor' o 'Destructor' o 'Empate'>", "oneliner": "<frase brutal y memorable de máx 15 palabras que resume el destino de la idea>", "verdict": "<3 párrafos: quién ganó y por qué, los 2 factores clave, recomendación concreta para el fundador. Español rioplatense informal.>", "pros": [<2 a 4 fortalezas concretas de la idea, frases cortas de máx 10 palabras>], "cons": [<2 a 4 riesgos o debilidades concretas, frases cortas de máx 10 palabras>]}`;
+
+  try {
+    let defHist = [], attHist = [];
+    let lastDef = '', lastAtt = '';
+    const transcript = [];
+    const exchanges = [];
+
+    for (let r = 1; r <= NUM_ROUNDS; r++) {
+      if (NUM_ROUNDS > 1) addRoundDivider(r, NUM_ROUNDS);
+
+      // ── DEFENSOR ──
+      setStatus(`El Defensor está construyendo su argumento${NUM_ROUNDS > 1 ? ` (ronda ${r})` : ''}...`, 'blue');
+      const defEl = addMsg('def', '🔵 Defensor');
+      const defPrompt = r === 1
+        ? `Idea: "${idea}"\n\nDefendela con todo.`
+        : `El Destructor contraatacó así:\n"${lastAtt}"\n\nRefutá sus puntos y reforzá la defensa de la idea. No repitas lo que ya dijiste.`;
+      defHist.push({ role: 'user', content: defPrompt });
+      lastDef = await streamToEl(defEl, apiKey, defHist, SYS_DEF);
+      defHist.push({ role: 'assistant', content: lastDef });
+
+      // ── DESTRUCTOR ──
+      setStatus(`El Destructor está afilando sus argumentos${NUM_ROUNDS > 1 ? ` (ronda ${r})` : ''}...`, 'red');
+      const attEl = addMsg('att', '🔴 Destructor');
+      const attPrompt = r === 1
+        ? `Idea: "${idea}"\n\nEl defensor dijo:\n"${lastDef}"\n\nDestruilos.`
+        : `El Defensor respondió así:\n"${lastDef}"\n\nDesarmá sus nuevos argumentos sin piedad. No repitas lo que ya dijiste.`;
+      attHist.push({ role: 'user', content: attPrompt });
+      lastAtt = await streamToEl(attEl, apiKey, attHist, SYS_ATT);
+      attHist.push({ role: 'assistant', content: lastAtt });
+
+      transcript.push(`RONDA ${r}\nDEFENSOR: ${lastDef}\nDESTRUCTOR: ${lastAtt}`);
+      exchanges.push({ def: lastDef, att: lastAtt });
+    }
+
+    // VEREDICTO JSON
+    setStatus('El juez está deliberando...', 'purple');
+
+    const judgePrompt = `Debate sobre: "${idea}"\n\n${transcript.join('\n\n')}\n\nDa tu veredicto final en JSON considerando todas las rondas.`;
+    const judgment = await callJSON(apiKey, judgePrompt, SYS_JUDGE);
+
+    setStatus(null);
+    renderVerdictCard(idea, judgment);
+
+    // Persistir el debate completo en localStorage
+    addDebate({
+      id: 'd' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+      idea,
+      numRounds: NUM_ROUNDS,
+      exchanges,
+      verdict: judgment,
+      createdAt: new Date().toISOString()
+    });
+
+  } catch (err) {
+    closeModal();
+    showError(`Error: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⚔️ Nuevo debate';
+  }
+}
+
+document.getElementById('idea').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) startDebate();
+});
+
+// Cargar el historial guardado al abrir la página
+renderHistoryList();
+</script>
+</body>
+</html>
